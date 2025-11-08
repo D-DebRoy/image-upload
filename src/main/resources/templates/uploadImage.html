@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiple Image Upload</title>
+    <link rel="stylesheet" th:href="@{/CSS/main.css}">
+</head>
+<body>
+    <div class="container">
+        <h1>Multiple Image Upload</h1>
+        <p class="subtitle">Upload images one by one. A new upload field appears automatically.</p>
+
+        <form th:action="@{/upload}" method="post" enctype="multipart/form-data" id="uploadForm">
+            <div class="upload-section" id="uploadSection">
+                <!-- Initial upload field -->
+                <div class="upload-item">
+                    <div class="file-input-wrapper">
+                        <input type="file" name="images" accept="image/*" class="image-input" required>
+                        <button type="button" class="remove-btn"  style="display: none;">Remove</button>
+                        
+                    </div>
+                    <div class="preview">
+                        <img src="" alt="Preview">
+                        <div class="image-info"></div>
+                    </div>
+                </div>
+            </div>
+
+            <input type="submit" class="submit-btn" id="submitBtn">Upload Images</button>
+            <div class="images-count" id="imagesCount">0 images selected</div>
+        </form>
+    </div>
+
+    <script>
+       let uploadCount = 0;
+
+        function updateImagesCount() {
+            const inputs = document.querySelectorAll('.image-input');
+            let count = 0;
+            inputs.forEach(input => {
+                if (input.files && input.files.length > 0) {
+                    count++;
+                }
+            });
+            document.getElementById('imagesCount').textContent = count + ' image' + (count !== 1 ? 's' : '') + ' selected';
+            document.getElementById('submitBtn').disabled = count === 0;
+        }
+
+        function addNewUploadField() {
+            const uploadSection = document.getElementById('uploadSection');
+            const newUploadItem = document.createElement('div');
+            newUploadItem.className = 'upload-item';
+            newUploadItem.innerHTML = `
+                <div class="file-input-wrapper">
+                    <input type="file" name="images" accept="image/*" class="image-input">
+                    <button type="button" class="remove-btn" onclick="removeUpload(this)">Remove</button>
+                </div>
+                <div class="preview">
+                    <img src="" alt="Preview">
+                    <div class="image-info"></div>
+                </div>
+            `;
+            uploadSection.appendChild(newUploadItem);
+            
+            const newInput = newUploadItem.querySelector('.image-input');
+            newInput.addEventListener('change', handleFileSelect);
+        }
+
+        function removeUpload(btn) {
+            const uploadItem = btn.closest('.upload-item');
+            uploadItem.remove();
+            updateImagesCount();
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", "https://localhost:8081/upload");
+            xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+            xher.send();
+        }
+
+        function handleFileSelect(e) {
+            const input = e.target;
+            const uploadItem = input.closest('.upload-item');
+            const preview = uploadItem.querySelector('.preview');
+            const img = preview.querySelector('img');
+            const info = preview.querySelector('.image-info');
+            const removeSBtn = uploadItem.querySelector('.remove-btn');
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select a valid image file');
+                    input.value = '';
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    preview.classList.add('show');
+                    uploadItem.classList.add('has-image');
+                    
+                    // Show file info
+                    const sizeKB = (file.size / 1024).toFixed(2);
+                    info.textContent = `${file.name} (${sizeKB} KB)`;
+                    
+                    removeBtn.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+
+                // Add new upload field if this is the last one with a file
+                const allInputs = document.querySelectorAll('.image-input');
+                const lastInput = allInputs[allInputs.length - 1];
+                if (input === lastInput) {
+                    addNewUploadField();
+                }
+
+                updateImagesCount();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const initialInput = document.querySelector('.image-input');
+            initialInput.addEventListener('change', handleFileSelect);
+            updateImagesCount();
+        });
+
+        // Handle form submission
+       /*  document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const images = formData.getAll('images').filter(file => file.size > 0);
+            
+            if (images.length === 0) {
+                alert('Please select at least one image');
+                return;
+            }
+
+            // Here you would typically send the form data to your server
+            console.log('Uploading ' + images.length + ' images...');
+            alert('Form would be submitted with ' + images.length + ' images');
+            
+            // Uncomment the line below to actually submit the form
+            this.submit();
+        }); */
+    </script>
+</body>
+</html>
