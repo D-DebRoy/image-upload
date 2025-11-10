@@ -31,19 +31,24 @@ public class ImageUploadController {
 	 
 	 
 	 @PostMapping("/upload")
-	    public void uploadImage(@RequestParam("images") MultipartFile[] images ) throws Exception {
+	    public String uploadImage(@RequestParam("images") MultipartFile[] images ) throws Exception {
+		 boolean result = true;
 		for(MultipartFile image : images) {
 			if(!image.isEmpty()) {
 				File file = new File(System.getProperty("java.io.tmpdir") + File.separator + image.getOriginalFilename());
 				image.transferTo(file);
-				uploadService.uploadImage(file);
+				if(!uploadService.uploadImage(file)) {
+					result=false;
+				}
 			}
 		}
+		if(result) {
+			return "success";
+		} else {
+			return "error";
+		}
 		 
-//		 File file = File.createTempFile("1st", ".png");
-//		 Files.copy(new ClassPathResource("images/1st.png").getInputStream(),
-//		            file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-		
+
 	       
 	    }
 	
