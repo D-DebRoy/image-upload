@@ -29,9 +29,9 @@ public class ImageUploadService {
 	@Autowired
 	RabbitMQProducerService rabbitMQProducerService;
 
-	String accessKey = "AKIAYVCY7FK4ULC3KHFM";
-	String secretKey = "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";
-	AwsCredentials credentials = AwsBasicCredentials.create(accessKey, secretKey);
+	String aK = "";
+	String sK = "/jKp";
+	AwsCredentials credentials = AwsBasicCredentials.create(aK, sK);
 //	
 	String regionName = "ca-central-1";
 
